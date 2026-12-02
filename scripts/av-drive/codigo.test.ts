@@ -764,19 +764,19 @@ describe("AV modular Apps Script (00..07 .gs)", () => {
       expect(parsed.monthly.territoriales?.resumen).toContain("Town Hall");
     });
 
-    it("el menú usa los nuevos títulos y omite Guardar PLANO y Actualizar Looker", () => {
+    it("el menú solo expone Procesar semana, Procesar mes y los 4 speeches", () => {
       const menuItems: { label: string; fn: string }[] = [];
       const ctx = loadModularScripts({ menuItems });
       ctx.onOpen();
       const labels = menuItems.map((m) => m.label);
-      expect(labels).toContain("Procesar semana");
-      expect(labels).toContain("Procesar mes");
-      expect(labels).toContain("Cierre media mensual");
-      expect(labels).toContain("Añadir eventos extraordinarios");
-      expect(labels).not.toContain("Sincronizar resumen multianual 2026");
-      expect(labels).not.toContain("Sincronizar Eventos Extraordinarios");
-      expect(labels).not.toContain("Guardar PLANO como .txt en la carpeta");
-      expect(labels).not.toContain("Actualizar Looker Studio");
+      expect(labels).toEqual([
+        "Procesar semana",
+        "Procesar mes",
+        "Speech Sergio - Semanal",
+        "Speech Sergio - Mensual",
+        "Speech Carlos - Semanal",
+        "Speech Carlos - Mensual",
+      ]);
     });
 
     it("Procesar semana sincroniza Eventos Extr. automáticamente al importar y cuando las semanas están al día", () => {

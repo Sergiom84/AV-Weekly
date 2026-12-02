@@ -169,26 +169,38 @@ function procesarMes() {
       });
     });
 
-    sincronizarHistoricoMensual2026Silencioso(ss);
+    const celdasMedia = sincronizarHistoricoMensual2026Silencioso(ss);
 
+    let evExtrRes = null;
     try {
       const ultimoMes = (meses && meses.length > 0) ? (meses[meses.length - 1] + 1) : null;
-      sincronizarEventosExtrSilencioso(ss, ultimoMes);
+      evExtrRes = sincronizarEventosExtrSilencioso(ss, ultimoMes);
     } catch (eEv) {
       Logger.log('Aviso al sincronizar eventos en procesarMes: ' + eEv.message);
     }
 
     SpreadsheetApp.flush();
+    volcarDatosLookerStudio();
 
     const archivoTxt = escribirPlanoTxt();
     const nombres = meses.map((mes) => MESES_TENDENCIA[mes]).join(' y ');
-    ui.alert('Procesar mes', `${nombres} escrito en Tendencias y en el resumen multianual 2026.\nGuardado "${archivoTxt.getName()}" en la carpeta.`, ui.ButtonSet.OK);
+    let msgFinal = `${nombres} escrito en Tendencias y media mensual 2026 actualizada`;
+    if (celdasMedia > 0) msgFinal += ` (${celdasMedia} celdas sincronizadas)`;
+    msgFinal += '.';
+    if (evExtrRes) {
+      msgFinal += `\nEventos Extr.: ${evExtrRes.totalEventos} eventos sincronizados (${evExtrRes.mesNombre}).`;
+    } else {
+      msgFinal += '\nEventos Extr.: no se encontró archivo de Eventos en Bruto (sin cambios).';
+    }
+    msgFinal += `\n\nTXT: "${archivoTxt.getName()}" guardado en la carpeta.\nSúbelo en AV Weekly > Audiovisuales > Texto plano (Drive).`;
+    ui.alert('Procesar mes', msgFinal, ui.ButtonSet.OK);
   } catch (e) {
     ui.alert('Procesar mes', e.message, ui.ButtonSet.OK);
   }
 }
 
 function sincronizarHistoricoMensual2026Silencioso(ss) {
+  let sincronizados = 0;
   Object.keys(CONFIG_MENSUAL).forEach((tipo) => {
     const conf = CONFIG_MENSUAL[tipo];
     const hoja = ss.getSheetByName(conf.hoja);
@@ -200,12 +212,14 @@ function sincronizarHistoricoMensual2026Silencioso(ss) {
       const celdaHist = hoja.getRange(`${conf.colHistorico}${filaHist}`);
       const valHist = celdaHist.getValue();
       if (valMensual !== '' && valMensual !== null && !isNaN(Number(valMensual))) {
-        if (valHist === '' || valHist === null) {
+        if (valHist === '' || valHist === null || Number(valHist) !== Number(valMensual)) {
           celdaHist.setValue(Number(valMensual));
+          sincronizados++;
         }
       }
     }
   });
+  return sincronizados;
 }
 
 function sincronizarHistoricoMensual2026() {

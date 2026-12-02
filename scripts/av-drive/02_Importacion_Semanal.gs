@@ -475,11 +475,9 @@ function importarDatosSemanales() {
         texto += `\n\nEventos Extr.: ${evExtrRes.totalEventos} eventos sincronizados (${evExtrRes.mesNombre}).`;
       }
       if (avisos.length > 0) texto += '\n\nRevisar:\n' + avisos.join('\n');
-      if (recuperadas.length > 0 || evExtrRes) {
-        SpreadsheetApp.flush();
-        volcarDatosLookerStudio();
-        texto += `\n\nTXT: ${escribirPlanoTxt(ultima).getName()}`;
-      }
+      SpreadsheetApp.flush();
+      volcarDatosLookerStudio();
+      texto += `\n\nTXT: ${escribirPlanoTxt(ultima).getName()}\nSúbelo en AV Weekly > Audiovisuales > Texto plano (Drive).`;
       ui.alert('AV Weekly', texto, ui.ButtonSet.OK);
       return;
     }

@@ -137,8 +137,6 @@ function onOpen() {
 
   menu.addItem('Procesar semana', 'importarDatosSemanales');
   menu.addItem('Procesar mes', 'procesarMes');
-  menu.addItem('Cierre media mensual', 'sincronizarHistoricoMensual2026');
-  menu.addItem('Añadir eventos extraordinarios', 'menuSincronizarEventosExtr');
   menu.addSeparator();
   menu.addItem('Speech Sergio - Semanal', 'speechSergioSemanal');
   menu.addItem('Speech Sergio - Mensual', 'speechSergioMensual');
