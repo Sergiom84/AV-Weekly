@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
 /**
- * Vector flags for each AV territorial division, used both as SVG `<pattern>`
- * fills inside the territorial pie chart and as compact swatches in the legend.
+ * Vector flags for each AV territorial division, rendered inside each pie
+ * slice via SVG `<clipPath>` so they stay crisp across browser, presentation
+ * mode, and Puppeteer PDF export.
  *
  * ViewBox is fixed at 120x80 (3:2) so every flag scales cleanly with
  * `preserveAspectRatio="xMidYMid slice"` inside any slice bounding box.
@@ -30,7 +31,7 @@ const MADRID_STARS: Array<[number, number]> = [
 
 const SENYERA_RED_Y = [8.89, 26.67, 44.44, 62.22];
 
-function flagSlug(name: string): string {
+export function territorialFlagSlug(name: string): string {
   return name
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -38,12 +39,8 @@ function flagSlug(name: string): string {
     .replace(/[^a-z0-9]+/g, "-");
 }
 
-export function territorialFlagPatternId(prefix: string, territory: string): string {
-  return `${prefix}-flag-${flagSlug(territory)}`;
-}
-
 export function renderTerritorialFlagArtwork(territory: string): ReactNode {
-  switch (flagSlug(territory)) {
+  switch (territorialFlagSlug(territory)) {
     case "galicia":
       return (
         <>
@@ -126,49 +123,4 @@ export function renderTerritorialFlagArtwork(territory: string): ReactNode {
     default:
       return <rect width="120" height="80" fill="#94A3B8" />;
   }
-}
-
-export function TerritorialFlagDefs({
-  prefix,
-  territories,
-}: {
-  prefix: string;
-  territories: readonly string[];
-}) {
-  return (
-    <defs>
-      {territories.map((territory) => (
-        <pattern
-          key={territory}
-          id={territorialFlagPatternId(prefix, territory)}
-          patternUnits="objectBoundingBox"
-          width="1"
-          height="1"
-          viewBox="0 0 120 80"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          {renderTerritorialFlagArtwork(territory)}
-        </pattern>
-      ))}
-    </defs>
-  );
-}
-
-export function TerritorialFlagSwatch({
-  territory,
-  className = "h-[1.05cqi] w-[1.55cqi] shrink-0 rounded-[2px] border border-border/80",
-}: {
-  territory: string;
-  className?: string;
-}) {
-  return (
-    <svg
-      viewBox="0 0 120 80"
-      aria-hidden="true"
-      className={className}
-      preserveAspectRatio="xMidYMid slice"
-    >
-      {renderTerritorialFlagArtwork(territory)}
-    </svg>
-  );
 }
