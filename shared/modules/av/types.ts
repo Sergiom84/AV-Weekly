@@ -376,6 +376,18 @@ export function createDefaultDeck(): AvDeckState {
   }
 
   pages.push({
+    id: "territorial-events",
+    kind: "territorialEvents",
+    supportType: null,
+    text: { title: "2.1 Territoriales", subtitle: AV_SERVICE, body: "" },
+    visible: true,
+    weekSelection: null,
+    years: null,
+    overrides: {},
+    monthly: true,
+  });
+
+  pages.push({
     id: "closing",
     kind: "closing",
     supportType: null,

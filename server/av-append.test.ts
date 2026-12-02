@@ -75,17 +75,17 @@ describe("AV append-only upload", () => {
     expect(merged.Programados["38"]).toEqual([row(4)]);
   });
 
-  it("fills empty months and never overwrites a stored one", () => {
+  it("fills empty and zero months and never overwrites a stored positive one", () => {
     const stored = emptyMonthlyDataset();
-    stored.byType.Remotos["2026"] = [135, 199, null, null, null, null, null, 81, null, null, null, null];
+    stored.byType.Remotos["2026"] = [135, 199, null, null, null, null, null, 81, null, null, 0, null];
     const incoming = emptyMonthlyDataset();
-    incoming.byType.Remotos["2026"] = [1, 1, 246, null, null, null, null, 99, 279, null, null, null];
+    incoming.byType.Remotos["2026"] = [1, 1, 246, null, null, null, null, 99, 279, null, 223, null];
     incoming.byType.Remotos["2025"] = [161, null, null, null, null, null, null, null, null, null, null, null];
 
     const merged = appendMonthlyDataset(stored, incoming);
 
     expect(merged.byType.Remotos["2026"]).toEqual([
-      135, 199, 246, null, null, null, null, 81, 279, null, null, null,
+      135, 199, 246, null, null, null, null, 81, 279, null, 223, null,
     ]);
     expect(merged.byType.Remotos["2025"][0]).toBe(161);
     expect(merged.years).toEqual([2025, 2026]);

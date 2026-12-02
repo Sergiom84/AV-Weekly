@@ -110,7 +110,11 @@ export function appendResolutionWeeks(
   ) as ResolutionWeeks;
 }
 
-/** Stored months keep their value; incoming values only fill empty months. */
+/**
+ * Stored months with a positive value keep it; incoming values fill empty or
+ * zero months (the UI renders 0 as an empty cell, so a stale 0 must not block
+ * a newly closed month).
+ */
 export function appendMonthlyDataset(
   stored: InformeMonthlyDataset,
   incoming: InformeMonthlyDataset
@@ -120,7 +124,13 @@ export function appendMonthlyDataset(
       const years = { ...(stored.byType[type] ?? {}) };
       for (const [year, months] of Object.entries(incoming.byType[type] ?? {})) {
         const previous = years[year] ?? [];
-        years[year] = months.map((value, index) => previous[index] ?? value);
+        years[year] = months.map((value, index) => {
+          const prev = previous[index];
+          if (prev != null && prev > 0) {
+            return prev;
+          }
+          return value ?? prev ?? null;
+        });
       }
       return [type, years];
     })
